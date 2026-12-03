@@ -1,0 +1,51 @@
+{
+  "name": "exp_03_alternate_seed",
+  "seed": 20260999,
+  "sample_size": 240,
+  "headline_metric_name": "salt_vs_broadcast_ratio",
+  "headline_metric_value": 4.43,
+  "resolution_floor_pct": 3.12,
+  "uncomfortable_finding": "Salting lost to broadcast by 4.43x in total transfer bytes on an 18 MB dimension table.",
+  "details": {
+    "headline_metric_name": "salt_vs_broadcast_ratio",
+    "headline_metric_value": 4.43,
+    "uncomfortable_finding": "Salting lost to broadcast by 4.43x in total transfer bytes on an 18 MB dimension table.",
+    "small_dim_scenario": {
+      "task_count": 32,
+      "skew_ratio_max_to_median": 50.34,
+      "gini_index": 0.6005,
+      "spilled_tasks": 1,
+      "naive_shuffle_mb": 61.47,
+      "broadcast_transfer_mb": 144.0,
+      "salted_transfer_mb": 637.47,
+      "aqe_transfer_mb": 66.39,
+      "salt_vs_broadcast_ratio": 4.43,
+      "recommended_strategy": "broadcast"
+    },
+    "large_dim_scenario": {
+      "task_count": 32,
+      "skew_ratio_max_to_median": 50.34,
+      "gini_index": 0.6005,
+      "spilled_tasks": 1,
+      "naive_shuffle_mb": 61.47,
+      "broadcast_transfer_mb": 3360.0,
+      "salted_transfer_mb": 13501.47,
+      "aqe_transfer_mb": 66.39,
+      "salt_vs_broadcast_ratio": 4.02,
+      "recommended_strategy": "broadcast"
+    },
+    "mild_skew_scenario": {
+      "task_count": 32,
+      "skew_ratio_max_to_median": 6.68,
+      "gini_index": 0.1748,
+      "spilled_tasks": 1,
+      "naive_shuffle_mb": 61.75,
+      "broadcast_transfer_mb": 144.0,
+      "salted_transfer_mb": 349.75,
+      "aqe_transfer_mb": 66.69,
+      "salt_vs_broadcast_ratio": 2.43,
+      "recommended_strategy": "broadcast"
+    },
+    "resolution_floor_pct": 3.12
+  }
+}
