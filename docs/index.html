@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>glue-spark-skew-forensics | Interactive Technical Case Study</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111c33;
+      --surface-2: #172542;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: rgba(148, 163, 184, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 16px;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .nav a:hover { border-color: var(--accent); }
+    .hero-img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px 64px;
+    }
+    .callout {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 24px 0;
+    }
+    .callout h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi .val { font-size: 26px; font-weight: 800; margin-top: 6px; color: #ffffff; }
+    section { margin-top: 40px; }
+    h3 { font-size: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1220;
+      border-color: var(--accent);
+    }
+    pre {
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .svg-frame {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .svg-frame img { width: 100%; display: block; }
+    .adr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .adr-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .adr-id {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .adr-card h4 { margin: 6px 0 0; font-size: 15px; }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div><strong>glue-spark-skew-forensics</strong> (Hero)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="#impossibility">Impossibility</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#adrs">ADRs</a>
+        <a href="https://github.com/vijaykhv/glue-spark-skew-forensics">GitHub Repo</a>
+      </div>
+    </div>
+    <img class="hero-img" src="banner.svg" alt="glue-spark-skew-forensics banner">
+    <div class="badges">
+      <a href="https://github.com/vijaykhv/glue-spark-skew-forensics/actions/workflows/ci.yml"><img src="https://github.com/vijaykhv/glue-spark-skew-forensics/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+      <a href="https://vijaykhv.github.io/"><img src="https://img.shields.io/badge/Portfolio-Hub-0f172a?style=flat" alt="Portfolio Hub"></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="callout" id="impossibility">
+      <h2>Structural Impossibility</h2>
+      <p style="margin:0 0 10px;font-size:17px;">A slow Spark stage summary cannot tell you whether salting will speed up the join or make it slower by multiplying shuffle fan-out.</p>
+      <p style="margin:0;color:var(--muted);"><strong>Headline finding:</strong> Salting lost to broadcast by 4.42x in total transfer bytes on an 18 MB dimension table.</p>
+    </div>
+
+    <div class="grid" id="kpi-grid"></div>
+
+    <section id="experiments">
+      <h3>Interactive Experiment Receipts</h3>
+      <div class="tabs" id="exp-tabs"></div>
+      <pre id="exp-viewer"></pre>
+      <div class="svg-frame">
+        <img src="report_overview.svg" alt="glue-spark-skew-forensics measured overview chart">
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h3>System Architecture</h3>
+      <div class="svg-frame">
+        <img src="architecture.svg" alt="glue-spark-skew-forensics architecture diagram">
+      </div>
+    </section>
+
+    <section id="adrs">
+      <h3>Architecture Decision Records</h3>
+      <div class="adr-grid">
+        <div class="adr-card"><span class="adr-id">ADR-001</span><h4>Offline deterministic fixtures over live cloud dependencies</h4></div><div class="adr-card"><span class="adr-id">ADR-002</span><h4>Anchor-phrase receipts checked directly against README.md</h4></div><div class="adr-card"><span class="adr-id">ADR-003</span><h4>Explicit measurement boundary and resolution floor</h4></div><div class="adr-card"><span class="adr-id">ADR-004</span><h4>Boring choice: Python standard library core with optional pyspark adapter</h4></div><div class="adr-card"><span class="adr-id">ADR-005</span><h4>Ratios and exact counts over wall-clock milliseconds</h4></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by Hanuma Venkata Vijay Kamal Konduri (@vijaykhv)</span>
+    <span><a href="https://github.com/vijaykhv/glue-spark-skew-forensics">Source Code</a> | <a href="https://vijaykhv.github.io/">All Case Studies</a></span>
+  </footer>
+
+  <script>
+    const METRICS = {
+  "tests_total": 85,
+  "coverage_line_pct": 99.01,
+  "experiments_total": 4,
+  "adrs_total": 5,
+  "headline_value": 4.42,
+  "larger_cohort_value": 4.85,
+  "resolution_floor_pct": 3.12
+};
+    const EXPERIMENTS = [
+  {
+    "name": "exp_01_baseline_audit",
+    "seed": 20260417,
+    "sample_size": 240,
+    "headline_metric_name": "salt_vs_broadcast_ratio",
+    "headline_metric_value": 4.42,
+    "resolution_floor_pct": 3.12,
+    "uncomfortable_finding": "Salting lost to broadcast by 4.42x in total transfer bytes on an 18 MB dimension table.",
+    "details": {
+      "headline_metric_name": "salt_vs_broadcast_ratio",
+      "headline_metric_value": 4.42,
+      "uncomfortable_finding": "Salting lost to broadcast by 4.42x in total transfer bytes on an 18 MB dimension table.",
+      "small_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 51.24,
+        "gini_index": 0.6033,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.16,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 637.16,
+        "aqe_transfer_mb": 66.05,
+        "salt_vs_broadcast_ratio": 4.42,
+        "recommended_strategy": "broadcast"
+      },
+      "large_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 51.24,
+        "gini_index": 0.6033,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.16,
+        "broadcast_transfer_mb": 3360.0,
+        "salted_transfer_mb": 13501.16,
+        "aqe_transfer_mb": 66.05,
+        "salt_vs_broadcast_ratio": 4.02,
+        "recommended_strategy": "broadcast"
+      },
+      "mild_skew_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 6.87,
+        "gini_index": 0.1766,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.16,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 349.16,
+        "aqe_transfer_mb": 66.05,
+        "salt_vs_broadcast_ratio": 2.42,
+        "recommended_strategy": "broadcast"
+      },
+      "resolution_floor_pct": 3.12
+    }
+  },
+  {
+    "name": "exp_02_larger_cohort",
+    "seed": 20260417,
+    "sample_size": 480,
+    "headline_metric_name": "salt_vs_broadcast_ratio",
+    "headline_metric_value": 4.85,
+    "resolution_floor_pct": 3.12,
+    "uncomfortable_finding": "Salting lost to broadcast by 4.85x in total transfer bytes on an 18 MB dimension table.",
+    "details": {
+      "headline_metric_name": "salt_vs_broadcast_ratio",
+      "headline_metric_value": 4.85,
+      "uncomfortable_finding": "Salting lost to broadcast by 4.85x in total transfer bytes on an 18 MB dimension table.",
+      "small_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 51.22,
+        "gini_index": 0.6032,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 122.33,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 698.33,
+        "aqe_transfer_mb": 132.12,
+        "salt_vs_broadcast_ratio": 4.85,
+        "recommended_strategy": "broadcast"
+      },
+      "large_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 51.22,
+        "gini_index": 0.6032,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 122.33,
+        "broadcast_transfer_mb": 3360.0,
+        "salted_transfer_mb": 13562.33,
+        "aqe_transfer_mb": 132.12,
+        "salt_vs_broadcast_ratio": 4.04,
+        "recommended_strategy": "broadcast"
+      },
+      "mild_skew_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 6.87,
+        "gini_index": 0.1766,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 122.31,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 410.31,
+        "aqe_transfer_mb": 132.09,
+        "salt_vs_broadcast_ratio": 2.85,
+        "recommended_strategy": "broadcast"
+      },
+      "resolution_floor_pct": 3.12
+    }
+  },
+  {
+    "name": "exp_03_alternate_seed",
+    "seed": 20260999,
+    "sample_size": 240,
+    "headline_metric_name": "salt_vs_broadcast_ratio",
+    "headline_metric_value": 4.43,
+    "resolution_floor_pct": 3.12,
+    "uncomfortable_finding": "Salting lost to broadcast by 4.43x in total transfer bytes on an 18 MB dimension table.",
+    "details": {
+      "headline_metric_name": "salt_vs_broadcast_ratio",
+      "headline_metric_value": 4.43,
+      "uncomfortable_finding": "Salting lost to broadcast by 4.43x in total transfer bytes on an 18 MB dimension table.",
+      "small_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 50.34,
+        "gini_index": 0.6005,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.47,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 637.47,
+        "aqe_transfer_mb": 66.39,
+        "salt_vs_broadcast_ratio": 4.43,
+        "recommended_strategy": "broadcast"
+      },
+      "large_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 50.34,
+        "gini_index": 0.6005,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.47,
+        "broadcast_transfer_mb": 3360.0,
+        "salted_transfer_mb": 13501.47,
+        "aqe_transfer_mb": 66.39,
+        "salt_vs_broadcast_ratio": 4.02,
+        "recommended_strategy": "broadcast"
+      },
+      "mild_skew_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 6.68,
+        "gini_index": 0.1748,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 61.75,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 349.75,
+        "aqe_transfer_mb": 66.69,
+        "salt_vs_broadcast_ratio": 2.43,
+        "recommended_strategy": "broadcast"
+      },
+      "resolution_floor_pct": 3.12
+    }
+  },
+  {
+    "name": "exp_04_strict_policy",
+    "seed": 20260417,
+    "sample_size": 360,
+    "headline_metric_name": "salt_vs_broadcast_ratio",
+    "headline_metric_value": 4.64,
+    "resolution_floor_pct": 3.12,
+    "uncomfortable_finding": "Salting lost to broadcast by 4.64x in total transfer bytes on an 18 MB dimension table.",
+    "details": {
+      "headline_metric_name": "salt_vs_broadcast_ratio",
+      "headline_metric_value": 4.64,
+      "uncomfortable_finding": "Salting lost to broadcast by 4.64x in total transfer bytes on an 18 MB dimension table.",
+      "small_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 50.32,
+        "gini_index": 0.6029,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 92.08,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 668.08,
+        "aqe_transfer_mb": 99.45,
+        "salt_vs_broadcast_ratio": 4.64,
+        "recommended_strategy": "broadcast"
+      },
+      "large_dim_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 50.32,
+        "gini_index": 0.6029,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 92.08,
+        "broadcast_transfer_mb": 3360.0,
+        "salted_transfer_mb": 13532.08,
+        "aqe_transfer_mb": 99.45,
+        "salt_vs_broadcast_ratio": 4.03,
+        "recommended_strategy": "broadcast"
+      },
+      "mild_skew_scenario": {
+        "task_count": 32,
+        "skew_ratio_max_to_median": 6.75,
+        "gini_index": 0.1788,
+        "spilled_tasks": 1,
+        "naive_shuffle_mb": 92.26,
+        "broadcast_transfer_mb": 144.0,
+        "salted_transfer_mb": 380.26,
+        "aqe_transfer_mb": 99.64,
+        "salt_vs_broadcast_ratio": 2.64,
+        "recommended_strategy": "broadcast"
+      },
+      "resolution_floor_pct": 3.12
+    }
+  }
+];
+
+    const grid = document.getElementById("kpi-grid");
+    Object.entries(METRICS).forEach(([k, v]) => {
+      const card = document.createElement("div");
+      card.className = "kpi";
+      card.innerHTML = `<div class="label">${k.replaceAll("_", " ")}</div><div class="val">${v}</div>`;
+      grid.appendChild(card);
+    });
+
+    const tabs = document.getElementById("exp-tabs");
+    const viewer = document.getElementById("exp-viewer");
+    function selectExp(idx) {
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      viewer.textContent = JSON.stringify(EXPERIMENTS[idx], null, 2);
+    }
+    EXPERIMENTS.forEach((exp, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "tab-btn" + (idx === 0 ? " active" : "");
+      btn.textContent = exp.name || `Experiment ${idx + 1}`;
+      btn.addEventListener("click", () => selectExp(idx));
+      tabs.appendChild(btn);
+    });
+    if (EXPERIMENTS.length) selectExp(0);
+  </script>
+</body>
+</html>
